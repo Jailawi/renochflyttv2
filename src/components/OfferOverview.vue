@@ -5,11 +5,15 @@ import { date } from 'yup';
 import { storeToRefs } from 'pinia';
 import { useBookingStore } from '@/stores/booking'
 import { useErrorStore } from '@/stores/errorStore'
+import { computed } from 'vue';
 
-const overviewFields = [
+const store = useBookingStore()
+const services = computed(() => store.booking.services || [])
+
+const overviewFields =  computed(() =>  [
   {
     label: 'Önskat datum',
-    id: 'moving_date'
+    id: services.value.includes('Flyttstädning') && services.value.length === 1 ? 'cleaning_date' : 'moving_date'
   },
   {
     label: 'Flexibelt datum',
@@ -19,8 +23,8 @@ const overviewFields = [
     label: 'Antal kvm',
     id: 'current_address.living_area'
   },
-]
-const store = useBookingStore()
+])
+
 const errorStore = useErrorStore()
 const {booking} = storeToRefs(store)
 

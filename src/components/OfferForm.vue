@@ -13,7 +13,11 @@ import { useErrorStore } from '@/stores/errorStore'
 
 const step = ref(1)
 
+const apiKey = import.meta.env.VITE_API_KEY
+
 const bookingStore = useBookingStore()
+
+const totalSteps = computed(() => bookingStore.booking.services?.[0] === 'Flyttstädning' && bookingStore.booking.services?.length == 1 ? 4 : 5)
 
 const emit = defineEmits(['toggleMenu'])
 
@@ -25,14 +29,14 @@ const prev = () => {
   if (step.value > 1) {
     step.value--
   }
-  if (step.value === 4) {
+  if (step.value === totalSteps.value - 1) {
     bookingStore.setEstimatedPrice(null);
   }
 
 }
 
 const next = async () => {
-  if (step.value < 5) {
+  if (step.value < totalSteps.value) {
     if (step.value === 1) {
       window.dataLayer.push({
         event: 'offer_form_progress',
@@ -57,7 +61,7 @@ const next = async () => {
     }
     step.value++
   }
-  if (step.value === 5) {
+  if (step.value === totalSteps.value) {
     window.dataLayer.push({
       event: 'offer_form_progress',
       eventModel: {
@@ -70,7 +74,12 @@ const next = async () => {
     bookingStore.setCalculating(true);
     try {
       emit('toggleMenu')
-      const response = await apiClient.post('/offer-estimate', bookingStore.booking, { headers: { 'Content-Type': 'application/json', "X-API-KEY": "RvCiOYMDImW02G4IUEH6fU4qxnbEkv9s" } });
+      if (totalSteps.value == 4) {
+        bookingStore.updateBooking({
+          new_address: bookingStore.booking.current_address,
+        })
+      }
+      const response = await apiClient.post('/offer-estimate', bookingStore.booking, { headers: { 'Content-Type': 'application/json', "X-API-KEY": apiKey } });
       const data = response.data;
       const estimatedPrice = data['estimated_price'];
       bookingStore.setEstimatedPrice(estimatedPrice);
@@ -78,14 +87,14 @@ const next = async () => {
     } catch (error) {
       errorStore.setError("Could not estimate booking", error)
     } finally {
-      useBookingStore().setCalculating(false);
+      bookingStore.setCalculating(false);
     }
   }
 }
 
 const submit =  async () => {
   const plainBooking = (bookingStore.booking);
-  const headers = { 'Content-Type': 'application/json', "X-API-KEY": "RvCiOYMDImW02G4IUEH6fU4qxnbEkv9s" };
+  const headers = { 'Content-Type': 'application/json', "X-API-KEY": apiKey };
   try {
     const response = await apiClient.post('/booking', plainBooking, { headers });
     const bookingId = response.data['booking_id'];
@@ -125,14 +134,14 @@ const submit =  async () => {
         <Step :value="2"></Step>
         <Step :value="3"></Step>
         <Step :value="4"></Step>
-        <Step :value="5"></Step>
+        <Step v-if="totalSteps === 5" :value="5"></Step>
       </StepList>
     </Stepper>
     <ServiceSelection v-show="step === 1" @next="next" />
     <MovingDate v-show="step === 2" @prev="prev" @next="next" />
     <Residence v-show="step === 3" @prev="prev" @next="next" residence="current" />
-    <Residence v-show="step === 4" @prev="prev" @next="next" residence="new" />
-    <Contact v-show="step === 5" @prev="prev" @submit="submit" />
+    <Residence v-show="step === 4 && totalSteps === 5" @prev="prev" @next="next" residence="new" />
+    <Contact v-show="step === totalSteps" @prev="prev" @submit="submit" />
     <!-- <OfferCalculation v-show="step === 6" @toggle="toggleOfferCalc" /> -->
     <!-- <p className="text-wrap">{{ values }}</p> -->
   </div>

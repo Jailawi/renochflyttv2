@@ -11,6 +11,18 @@ const bookingStore = useBookingStore()
 
 const services = computed(() => bookingStore.booking.services || [])
 
+const includesMovingService = computed(() => services.value.includes('Flytthjälp'))
+
+const includesCleaningService = computed(() => services.value.includes('Flyttstädning'))
+
+const includesOnlyCleaningService = computed(() => services.value.length === 1 && services.value.includes('Flyttstädning'))
+
+const context = computed(() => ({
+  title: includesOnlyCleaningService.value ? 'Vi behöver städhjälp den..' :  'Vi flyttar den..',
+  description: includesOnlyCleaningService.value ? 'Ange ett preliminärt datum för er flyttstädning. Om flexibelt städdatum önskas så kan detta väljas nedan.' : 'Ange ett preliminärt datum för er flytt. Om flexibelt flyttdatum önskas så kan detta väljas nedan.',
+  isFlexibleDateLabel: includesMovingService.value && includesCleaningService.value ? 'Är ditt flytt/städdatum flexibelt?' : includesOnlyCleaningService.value ? 'Är ditt städdatum flexibelt?' : 'Är ditt flyttdatum flexibelt?' ,
+}))
+
 const flexibleOptions = ref([
   { label: 'Ja', value: true },
   { label: 'Nej', value: false },
@@ -21,11 +33,11 @@ const selectOption = (value: any) => {
 }
 
 const validationSchema = computed(() => yup.object({
-  movingDate: yup.string().required('Flyttdatum är obligatoriskt'),
+  movingDate: includesOnlyCleaningService.value ? yup.string().notRequired() : yup.string().required('Flyttdatum är obligatoriskt'),
   cleaningDate: services.value.includes('Flyttstädning')
     ? yup.string().required('Flyttstädning kräver ett datum')
     : yup.string().notRequired(),
-  isFlexibleDate: yup.boolean().required('Ange om flyttdatum är flexibelt'),
+  isFlexibleDate: yup.boolean().required(includesMovingService.value && includesCleaningService.value ? 'Ange om ditt flytt/städdatum är flexibelt' : includesOnlyCleaningService.value ? 'Ange om städdatum är flexibelt' : 'Ange om flyttdatum är flexibelt'),
 }))
 
 const { validate, values, meta } = useForm({
@@ -35,8 +47,6 @@ const { validate, values, meta } = useForm({
 const { value: movingDate, errorMessage: movingDateError } = useField<string>('movingDate')
 const { value: cleaningDate, errorMessage: cleaningDateError } = useField<string>('cleaningDate')
 const { value: isFlexibleDate, errorMessage: radioError } = useField<boolean>('isFlexibleDate')
-
-// const formatDate = ref(movingDate.value ? new Date(movingDate.value) : undefined)
 
 function setMovingDate(date: Date) {
   movingDate.value = date?.toLocaleDateString('sv-SE')
@@ -63,6 +73,11 @@ watch(movingDate, (newValue) => {
     moving_date: newValue,
   })
 })
+watch(cleaningDate, (newValue) => {
+  useBookingStore().updateBooking({
+    cleaning_date: newValue,
+  })
+})
 watch(isFlexibleDate, (newValue) => {
   useBookingStore().updateBooking({
     is_flexible_date: newValue,
@@ -71,16 +86,15 @@ watch(isFlexibleDate, (newValue) => {
 </script>
 <template lang="">
   <form @submit.prevent="handleSubmit">
-    <h1 className="text-2xl">Vi flyttar den..</h1>
+    <h1 className="text-2xl">{{ context.title }}</h1>
     <h3 className="text-medium">
-      Ange ett preliminärt datum för er flytt. Om flexibelt flyttdatum önskas så kan detta väljas
-      nedan.
+      {{ context.description }}
     </h3>
 
     <div class="grid gap-4 mt-4">
       <div className="grid gap-2">
         <label className="font-semibold" htmlFor="in_label"> Välj datum </label>
-        <div>
+        <div v-if="!includesOnlyCleaningService">
           <FloatLabel variant="in" class="rounded-md">
             <!-- v-model="formatDate" -->
             <DatePicker
@@ -118,7 +132,7 @@ watch(isFlexibleDate, (newValue) => {
         </div>
       </div>
       <div className="grid gap-2">
-        <label className="font-semibold">Är ditt flyttdatum flexibelt?</label>
+        <label className="font-semibold">{{ context.isFlexibleDateLabel }}</label>
         <RadioButtonGroup v-model="isFlexibleDate" name="flexible" class="flex gap-2">
           <div
             v-for="option in flexibleOptions"
