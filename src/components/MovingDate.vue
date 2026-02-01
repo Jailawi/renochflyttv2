@@ -104,6 +104,7 @@ watch(isFlexibleDate, (newValue) => {
               showIcon
               dateFormat="dd/mm/yy"
               iconDisplay="input"
+              :inputStyle="{ fontSize: '16px' }"
               @update:model-value="setMovingDate"
             />
             <label for="in_label">Flyttdatum</label>
@@ -122,6 +123,7 @@ watch(isFlexibleDate, (newValue) => {
               showIcon
               dateFormat="dd/mm/yy"
               iconDisplay="input"
+              :inputStyle="{ fontSize: '16px' }"
               @update:model-value="setCleaningDate"
             />
             <label for="in_label">Städdatum</label>

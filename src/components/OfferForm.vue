@@ -10,6 +10,7 @@ import { useRouter } from 'vue-router/auto'
 import { useBookingStore } from '@/stores/booking'
 import { apiClient } from '@/main'
 import { useErrorStore } from '@/stores/errorStore'
+import formatPhoneNumber from '@/utils/phone'
 
 const step = ref(1)
 
@@ -110,7 +111,7 @@ const submit =  async () => {
         currency: "SEK",
         user_data: {
           email: bookingStore.booking.contact?.email,
-          phone_number: bookingStore.booking.contact?.phone,
+          phone_number:  formatPhoneNumber(bookingStore.booking.contact?.phone || ''),
         },
         page_number: step.value,
       }
@@ -127,7 +128,7 @@ const submit =  async () => {
 </script>
 
 <template lang="">
-  <div className="flex flex-col gap-4 mt-4">
+  <div className="flex flex-col gap-4">
     <Stepper :value="step" linear>
       <StepList class="!overflow-hidden">
         <Step :value="1"></Step>

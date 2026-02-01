@@ -2,7 +2,7 @@
 </script>
 
 <template>
-  <main className="flex h-full items-center justify-center lg:w-screen">
+  <main class="flex justify-center h-full w-full">
     <router-view />
   </main>
 </template>
