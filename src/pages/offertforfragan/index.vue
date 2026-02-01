@@ -30,13 +30,19 @@ const toggleMenu = () => {
 </script>
 
 <template>
-  <main class="pb-12">
-    <div className="lg:w-[1200px] md:w-[600px] sm:w-[500px] w-screen grid gap-5 lg:gap-15">
-      <h1 className="px-2 text-xl md:text-3xl text-center">
+<main class="w-full sm:w-4/5 max-w-[1200px] sm:max-w-[500px] md:max-w-[600px] lg:max-w-[1200px] pb-16 pt-2 px-5 mx-auto ">
+  <div class="grid w-full gap-5">
+      <div class="flex w-full">
+        <a href="https://www.renochflytt.se/" class="cursor-pointer">
+          <img src="@/assets/images/renochflytt-logo.png" class="max-h-20" alt="Ren och Flytt Logo" />
+        </a>
+      </div>
+    <div class="grid gap-5 md:gap-15">
+      <h1 class="text-xl md:text-3xl text-center">
         Begär en kostnadsfri offert för er flytt - snabbt och enkelt!
       </h1>
-      <div class="flex gap-20 justify-center">
-        <div class="w-11/12 px-2 lg:w-1/2">
+      <div class="flex justify-between">
+        <div class="w-full max-w-full lg:w-1/2">
           <OfferForm @overview="overview" @toggleMenu="toggleMenu" />
         </div>
         <div class="hidden lg:block">
@@ -44,6 +50,7 @@ const toggleMenu = () => {
         </div>
       </div>
     </div>
+  </div>
     <div
       :class="[
         'fixed bottom-0 right-0 w-full bg-white z-10 h-full py-10 px-3 transition-all items-center duration-500 ease-in-out transform lg:invisible',
